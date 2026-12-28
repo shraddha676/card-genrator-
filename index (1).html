@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile Card Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e1020;
+      --panel: #171a2e;
+      --line: #2b3050;
+      --text: #f1f2f9;
+      --muted: #a3a8c7;
+      --pink: #ff5c8a;
+      --orange: #ffb547;
+      --teal: #2ee6c5;
+      --indigo: #7c6cff;
+      --danger: #ff7a7a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 0% -10%, rgba(255, 92, 138, 0.22), transparent 60%),
+        radial-gradient(800px 500px at 100% 0%, rgba(46, 230, 197, 0.16), transparent 60%),
+        var(--bg);
+    }
+
+    main {
+      max-width: 62rem;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+    }
+
+    header { margin-bottom: 2.25rem; }
+
+    h1 {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: clamp(2rem, 5vw, 2.9rem);
+      line-height: 1.1;
+      margin: 0 0 0.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    h1 .dot { color: var(--teal); }
+
+    .lede {
+      margin: 0;
+      color: var(--muted);
+      max-width: 40rem;
+      font-size: 1.05rem;
+    }
+
+    .layout {
+      display: grid;
+      gap: 2rem;
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    @media (min-width: 52rem) {
+      .layout { grid-template-columns: 1fr 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1.6rem;
+    }
+
+    .field { margin-bottom: 1.25rem; }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 0.8rem 0.95rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #0f1222;
+      color: var(--text);
+      font: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea { min-height: 7rem; resize: vertical; line-height: 1.5; }
+
+    input::placeholder,
+    textarea::placeholder { color: #5d6388; }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(46, 230, 197, 0.18);
+    }
+
+    input[aria-invalid="true"],
+    textarea[aria-invalid="true"] {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 4px rgba(255, 122, 122, 0.15);
+    }
+
+    .field-error {
+      min-height: 1.2rem;
+      margin: 0.4rem 0 0;
+      color: var(--danger);
+      font-size: 0.88rem;
+    }
+
+    .banner {
+      margin-bottom: 1.25rem;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      background: rgba(255, 122, 122, 0.12);
+      border: 1px solid rgba(255, 122, 122, 0.4);
+      color: #ffc2c2;
+      font-weight: 600;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      border: 0;
+      border-radius: 14px;
+      font: inherit;
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0e1020;
+      background: linear-gradient(90deg, var(--teal), var(--orange) 60%, var(--pink));
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+    button:disabled { opacity: 0.6; cursor: progress; }
+
+    :focus-visible {
+      outline: 3px solid var(--orange);
+      outline-offset: 3px;
+    }
+
+    .preview-title {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 1.1rem;
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .placeholder {
+      border: 2px dashed var(--line);
+      border-radius: 20px;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .placeholder strong { color: var(--text); display: block; margin-bottom: 0.4rem; }
+
+    .card {
+      border-radius: 24px;
+      overflow: hidden;
+      background: #fffdf8;
+      color: #1d1b2e;
+      box-shadow: 0 24px 50px -24px rgba(124, 108, 255, 0.7);
+      animation: rise 0.4s ease-out;
+    }
+
+    .card-cover {
+      height: 6.5rem;
+      background: linear-gradient(120deg, var(--pink), var(--orange) 50%, var(--teal));
+    }
+
+    .card-body {
+      padding: 0 1.5rem 1.5rem;
+      margin-top: -3.25rem;
+    }
+
+    .avatar {
+      width: 6.5rem;
+      height: 6.5rem;
+      border-radius: 50%;
+      border: 5px solid #fffdf8;
+      background: linear-gradient(135deg, var(--indigo), var(--pink));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      overflow: hidden;
+      margin-bottom: 0.9rem;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card h2 {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 1.7rem;
+      margin: 0 0 0.6rem;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    .card-bio {
+      margin: 0 0 1.2rem;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #3a3756;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px dashed #e2dcf3;
+      padding-top: 0.8rem;
+      font-size: 0.8rem;
+      color: #7a7599;
+    }
+
+    .badge {
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: #e7fbf6;
+      color: #0b7a62;
+      font-weight: 600;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card { animation: none; }
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Profile Card<span class="dot">.</span></h1>
+      <p class="lede">Fill in your details and the server builds your profile card. Try typing <code>&lt;b&gt;bold&lt;/code&gt;</code> in the bio: it will appear as plain text.</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title" class="preview-title">Your details</h2>
+
+        <div id="banner" class="banner" role="alert" hidden></div>
+
+        <form id="profile-form" novalidate>
+          <div class="field">
+            <label for="name">Name <span class="hint">required</span></label>
+            <input id="name" name="name" type="text" maxlength="60" placeholder="Ada Lovelace" autocomplete="name">
+            <p id="name-error" class="field-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="bio">
+              Bio <span class="hint"><span id="bio-count">0</span> / 280</span>
+            </label>
+            <textarea id="bio" name="bio" maxlength="280" placeholder="A few lines about you"></textarea>
+            <p id="bio-error" class="field-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="image_url">Image URL <span class="hint">must start with https://</span></label>
+            <input id="image_url" name="image_url" type="url" maxlength="2048" placeholder="https://example.com/photo.jpg">
+            <p id="image_url-error" class="field-error"></p>
+          </div>
+
+          <button type="submit" id="submit">Create card</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="preview-title">
+        <h2 id="preview-title" class="preview-title">Preview</h2>
+
+        <div id="placeholder" class="placeholder">
+          <strong>No card yet</strong>
+          Submit the form and your card will appear here.
+        </div>
+
+        <div id="card-slot"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById("profile-form");
+    const submitButton = document.getElementById("submit");
+    const banner = document.getElementById("banner");
+    const bio = document.getElementById("bio");
+    const bioCount = document.getElementById("bio-count");
+    const placeholder = document.getElementById("placeholder");
+    const cardSlot = document.getElementById("card-slot");
+
+    const fields = {
+      name: document.getElementById("name"),
+      bio: document.getElementById("bio"),
+      image_url: document.getElementById("image_url"),
+    };
+
+    bio.addEventListener("input", () => {
+      bioCount.textContent = bio.value.length;
+    });
+
+    function clearErrors() {
+      banner.hidden = true;
+      banner.textContent = "";
+      for (const [field, input] of Object.entries(fields)) {
+        input.removeAttribute("aria-invalid");
+        document.getElementById(`${field}-error`).textContent = "";
+      }
+    }
+
+    function showErrors(message, errors = {}) {
+      banner.textContent = message;
+      banner.hidden = false;
+      for (const [field, text] of Object.entries(errors)) {
+        const input = fields[field];
+        if (!input) continue;
+        input.setAttribute("aria-invalid", "true");
+        document.getElementById(`${field}-error`).textContent = text;
+      }
+    }
+
+    function initials(name) {
+      return name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join("");
+    }
+
+    // Every value from the server is set with textContent or as an attribute,
+    // never with innerHTML, so typed HTML is displayed as plain text.
+    function buildCard(profile, source) {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const cover = document.createElement("div");
+      cover.className = "card-cover";
+
+      const body = document.createElement("div");
+      body.className = "card-body";
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = initials(profile.name) || "?";
+
+      const img = document.createElement("img");
+      img.alt = `Photo of ${profile.name}`;
+      img.referrerPolicy = "no-referrer";
+      img.loading = "lazy";
+      img.addEventListener("load", () => {
+        avatar.textContent = "";
+        avatar.append(img);
+      });
+      img.src = profile.image_url;
+
+      const name = document.createElement("h2");
+      name.textContent = profile.name;
+
+      const bioText = document.createElement("p");
+      bioText.className = "card-bio";
+      bioText.textContent = profile.bio;
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+      const created = document.createElement("time");
+      created.dateTime = profile.created_at;
+      created.textContent = `Created ${new Date(profile.created_at).toLocaleString()}`;
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = source === "server" ? "Verified by server" : "Demo mode";
+      meta.append(created, badge);
+
+      body.append(avatar, name, bioText, meta);
+      card.append(cover, body);
+      return card;
+    }
+
+    function renderCard(profile, source) {
+      placeholder.hidden = true;
+      cardSlot.replaceChildren(buildCard(profile, source));
+    }
+
+    const LIMITS = { name: 60, bio: 280, image_url: 2048 };
+
+    // Same rules as app.py. Used only when the server cannot be reached.
+    function validateLocally(payload) {
+      const profile = {
+        name: payload.name.trim(),
+        bio: payload.bio.trim(),
+        image_url: payload.image_url.trim(),
+      };
+      const errors = {};
+
+      if (!profile.name) errors.name = "Name is required.";
+      else if (profile.name.length > LIMITS.name) errors.name = `Name must be ${LIMITS.name} characters or fewer.`;
+
+      if (!profile.bio) errors.bio = "Bio is required.";
+      else if (profile.bio.length > LIMITS.bio) errors.bio = `Bio must be ${LIMITS.bio} characters or fewer.`;
+
+      if (!profile.image_url) errors.image_url = "Image URL is required.";
+      else if (profile.image_url.length > LIMITS.image_url) errors.image_url = `Image URL must be ${LIMITS.image_url} characters or fewer.`;
+      else if (!profile.image_url.toLowerCase().startsWith("https://")) errors.image_url = "Image URL must start with https://.";
+      else {
+        try {
+          new URL(profile.image_url);
+        } catch (_) {
+          errors.image_url = "Image URL must be a full link, such as https://example.com/photo.jpg.";
+        }
+      }
+
+      profile.created_at = new Date().toISOString();
+      return { profile, errors };
+    }
+
+    // Returns { reachable: false } when no Flask server answers with JSON.
+    async function sendToServer(payload) {
+      let response;
+      try {
+        response = await fetch("/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } catch (_) {
+        return { reachable: false };
+      }
+      const data = await response.json().catch(() => null);
+      if (!data) return { reachable: false };
+      return { reachable: true, ok: response.ok, data };
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearErrors();
+
+      const payload = {
+        name: fields.name.value,
+        bio: fields.bio.value,
+        image_url: fields.image_url.value,
+      };
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Creating...";
+
+      try {
+        const result = await sendToServer(payload);
+
+        if (result.reachable) {
+          if (!result.ok) {
+            showErrors(result.data.error || "Please fix the highlighted fields.", result.data.errors);
+            return;
+          }
+          renderCard(result.data.profile, "server");
+          showStatus("Card created from the server response.", "ok");
+          return;
+        }
+
+        // Server not reachable: validate in the browser and build a demo card.
+        const { profile, errors } = validateLocally(payload);
+        if (Object.keys(errors).length > 0) {
+          showErrors("Please fix the highlighted fields.", errors);
+          return;
+        }
+        renderCard(profile, "demo");
+        showStatus("Demo mode: the Python server isn't running, so this card was built in your browser.", "ok");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Create card";
+      }
+    });
+  </script>
+</body>
+</html>
